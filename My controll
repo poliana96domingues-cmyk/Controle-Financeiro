@@ -1,0 +1,69 @@
+<script>
+  let totalEntrada = 0;
+  let totalSaida = 0;
+  let registros = JSON.parse(localStorage.getItem("registros")) || [];
+
+  function salvar() {
+    localStorage.setItem("registros", JSON.stringify(registros));
+  }
+
+  function carregar() {
+    registros.forEach(r => {
+      if (r.tipo === "entrada") {
+        totalEntrada += r.valor;
+      } else {
+        totalSaida += r.valor;
+      }
+      atualizarLista(r.tipo, r.valor, r.desc, false);
+    });
+    atualizarTotais();
+  }
+
+  function adicionarEntrada() {
+    let valor = parseFloat(document.getElementById('valorEntrada').value);
+    let desc = document.getElementById('descEntrada').value;
+
+    if (!valor || !desc) return alert("Preencha tudo!");
+
+    registros.push({ tipo: "entrada", valor, desc });
+    totalEntrada += valor;
+
+    atualizarLista("entrada", valor, desc, true);
+    atualizarTotais();
+    salvar();
+  }
+
+  function adicionarSaida() {
+    let valor = parseFloat(document.getElementById('valorSaida').value);
+    let desc = document.getElementById('descSaida').value;
+
+    if (!valor || !desc) return alert("Preencha tudo!");
+
+    registros.push({ tipo: "saida", valor, desc });
+    totalSaida += valor;
+
+    atualizarLista("saida", valor, desc, true);
+    atualizarTotais();
+    salvar();
+  }
+
+  function atualizarLista(tipo, valor, desc, salvarLocal) {
+    let lista = document.getElementById('lista');
+    let item = document.createElement('div');
+
+    item.classList.add('item');
+    item.innerHTML =
+      (tipo === "entrada" ? "💵 + " : "💸 - ") +
+      "R$ " + valor + " | " + desc;
+
+    lista.prepend(item);
+  }
+
+  function atualizarTotais() {
+    document.getElementById('totalEntrada').innerText = totalEntrada.toFixed(2);
+    document.getElementById('totalSaida').innerText = totalSaida.toFixed(2);
+    document.getElementById('saldo').innerText = (totalEntrada - totalSaida).toFixed(2);
+  }
+
+  carregar();
+</script>
